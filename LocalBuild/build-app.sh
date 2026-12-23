@@ -31,7 +31,13 @@ rm -rf "$app"
 # Keeps Spotlight from offering this copy next to the installed app.
 mkdir -p "$here/dist" && touch "$here/dist/.metadata_never_index"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks"
-cp "$bin/DockDoor" "$app/Contents/MacOS/DockDoor"
+# SwiftPM records the deployment target as the SDK. macOS then runs the app in its macOS 13
+# compatibility mode, where the settings sidebar is drawn away from where it takes clicks.
+sdk_version=$(plutil -extract Version raw "$sdk/SDKSettings.plist")
+min_version=$(otool -l "$bin/DockDoor" | awk '$1 == "minos" {print $2; exit}')
+vtool -set-build-version macos "$min_version" "$sdk_version" -replace -output "$app/Contents/MacOS/DockDoor" "$bin/DockDoor" 2>/dev/null \
+    || { print -u2 "Could not record SDK $sdk_version in the app."; exit 1 }
+chmod +x "$app/Contents/MacOS/DockDoor"
 ditto "$official/Contents/Resources" "$app/Contents/Resources"
 cp "$here/../DockDoor/DockDoor.sdef" "$here/../LICENSE" "$here/../NOTICE" "$here/../Packages/WindowTaskbar/TRADEMARK.md" "$app/Contents/Resources/"
 for b in "$bin"/*.bundle(N); do rm -rf "$app/Contents/Resources/${b:t}"; ditto "$b" "$app/Contents/Resources/${b:t}"; done
