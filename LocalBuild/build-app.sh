@@ -4,14 +4,13 @@
 #
 #   LocalBuild/build-app.sh [debug|release]
 #   OFFICIAL_APP=...  official DockDoor.app to take resources from; default: the copy in LocalBuild/official
-#   SIGN_IDENTITY=... codesign identity; "-" (ad hoc) makes macOS ask for permissions after every build
+#   SIGN_IDENTITY=... see sign-app.sh
 set -euo pipefail
 
 here=${0:A:h}
 config=${1:-release}
 official=${OFFICIAL_APP:-$here/official/DockDoor}
 [[ -d $official ]] || official=/Applications/DockDoor.app
-identity=${SIGN_IDENTITY:--}
 jobs=${JOBS:-3}
 name="DockDoor Taskbar"
 final="$here/dist/$name.app"
@@ -64,16 +63,7 @@ while read -r macho; do
     true
 done < <(print -l "$app/Contents/MacOS/DockDoor" "$media/Versions/A/MediaRemoteAdapter")
 
-entitlements=$(mktemp -t dockdoor-entitlements)
-sed 's/\$(PRODUCT_BUNDLE_IDENTIFIER)/com.oat1122.DockDoor/' "$here/../DockDoor/DockDoor.entitlements" > "$entitlements"
-sparkle="$app/Contents/Frameworks/Sparkle.framework/Versions/B"
-for part in "$sparkle"/XPCServices/*.xpc(N) "$sparkle/Autoupdate" "$sparkle/Updater.app" "$app/Contents/Frameworks/"*(N); do
-    [[ -e $part ]] || continue
-    codesign --force --sign "$identity" "$part" 2>/dev/null || { print -u2 "codesign failed for $part"; exit 1 }
-done
-codesign --force --sign "$identity" --entitlements "$entitlements" "$app"
-rm -f "$entitlements"
-codesign --verify --deep --strict "$app"
+"$here/sign-app.sh" "$app"
 # The previous build stays usable until the new one is complete.
 rm -rf "$final"
 mv "$app" "$final"
