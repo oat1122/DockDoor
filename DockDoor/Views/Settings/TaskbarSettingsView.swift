@@ -37,7 +37,12 @@ struct TaskbarSettingsView: View {
             case let .conflictingApp(name):
                 SettingsCallout(message: Text("Quit \(name) to use the taskbar. Two taskbars can’t share the bottom edge."))
             case nil:
-                EmptyView()
+                if enableWindowTaskbar, !hideSystemDockWithTaskbar, DockUtils.getDockPosition() == .bottom {
+                    SettingsCallout(
+                        message: Text("The system Dock covers the taskbar while both are at the bottom of the screen."),
+                        actionTitle: "Hide System Dock"
+                    ) { hideSystemDockWithTaskbar = true }
+                }
             }
         }
     }
@@ -65,13 +70,9 @@ struct TaskbarSettingsView: View {
                 )
                 .onChange(of: hideSystemDockWithTaskbar) { _ in taskbar.applySettings() }
 
-            Group {
-                if hideSystemDockWithTaskbar {
-                    Button("Restore System Dock") { hideSystemDockWithTaskbar = false }
-                        .buttonStyle(.settings)
-                } else {
-                    SettingsNote(icon: "dock.rectangle", text: "The taskbar covers a Dock at the bottom of the screen.")
-                }
+            if hideSystemDockWithTaskbar {
+                Button("Restore System Dock") { hideSystemDockWithTaskbar = false }
+                    .buttonStyle(.settings)
             }
         }
     }

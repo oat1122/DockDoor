@@ -3,14 +3,14 @@
 # Compiled artwork and the upstream translations come from an installed official DockDoor.app.
 #
 #   LocalBuild/build-app.sh [debug|release]
-#   OFFICIAL_APP=...  official DockDoor.app to take resources from
+#   OFFICIAL_APP=...  official DockDoor.app to take resources from; default: the copy in LocalBuild/official
 #   SIGN_IDENTITY=... codesign identity; "-" (ad hoc) makes macOS ask for permissions after every build
 set -euo pipefail
 
 here=${0:A:h}
 config=${1:-release}
-official=${OFFICIAL_APP:-/Applications/DockDoor.app}
-[[ -d $official ]] || official=/Volumes/SSD1TB/program-files/DockDoor.app
+official=${OFFICIAL_APP:-$here/official/DockDoor}
+[[ -d $official ]] || official=/Applications/DockDoor.app
 identity=${SIGN_IDENTITY:--}
 jobs=${JOBS:-3}
 name="DockDoor Taskbar"
@@ -28,6 +28,8 @@ nice -n 15 swift build "${args[@]}"
 bin=$(swift build "${args[@]}" --show-bin-path)
 
 rm -rf "$app"
+# Keeps Spotlight from offering this copy next to the installed app.
+mkdir -p "$here/dist" && touch "$here/dist/.metadata_never_index"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks"
 cp "$bin/DockDoor" "$app/Contents/MacOS/DockDoor"
 ditto "$official/Contents/Resources" "$app/Contents/Resources"
