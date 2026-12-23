@@ -23,7 +23,8 @@ final class TaskbarStores {
     lazy var membership = AppMembershipController(keptAppStore: kept, drawerStore: drawer, messagingStore: messaging)
     lazy var folderCovers = PinnedFolderCoverStore(
         sortOrderProvider: { [folders] in folders.sortOrder(for: $0) },
-        isUnopenedSeed: { [folders] in folders.isUnopenedSeed($0) }
+        isUnopenedSeed: { [folders] in folders.isUnopenedSeed($0) },
+        appearanceProvider: { [folders] in folders.appearance(for: $0) }
     )
 
     func seedOnFirstStart() {

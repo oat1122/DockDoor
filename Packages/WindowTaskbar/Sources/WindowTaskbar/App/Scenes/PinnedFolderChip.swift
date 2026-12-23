@@ -75,6 +75,8 @@ struct PinnedFolderChip: View {
     let displayMode: FolderDisplayMode
     /// "View content as": how the popup shows the folder (fan / grid / list / automatic).
     let viewMode: FolderViewMode
+    /// DockDoor: the folder icon's color, symbol or picture (already applied to `folderIcon`).
+    let appearance: FolderAppearance
     let onTap: () -> Void
     /// 内容预览（右键「预览内容」；左键在 preview 模式下也走这个）。
     let onPreview: () -> Void
@@ -85,6 +87,7 @@ struct PinnedFolderChip: View {
     let onSetSortOrder: (FolderSortOrder) -> Void
     let onSetDisplayMode: (FolderDisplayMode) -> Void
     let onSetViewMode: (FolderViewMode) -> Void
+    let onSetAppearance: (FolderAppearance) -> Void
     var isDropTarget = false
     /// The look while this folder's popup is open; nil = closed. No default: the drag carrier is
     /// drawn through the same call and must show what the chip shows.
@@ -259,6 +262,8 @@ struct PinnedFolderChip: View {
             item.state = mode == viewMode ? .on : .off
             menu.addItem(item)
         }
+        menu.addItem(.separator())
+        FolderAppearanceMenu.items(for: appearance, dark: colorScheme == .dark, onChange: onSetAppearance).forEach(menu.addItem)
         menu.addItem(.separator())
         menu.addItem(ClosureMenuItem(String(localized: "Add Folder…")) { onAddFolder() })
         menu.addItem(ClosureMenuItem(String(localized: "Remove from Taskbar")) { onRemove() })

@@ -97,6 +97,7 @@ private struct TaskbarLayoutSection: View {
                 .settingsSearchTarget("taskbar.shelf")
             Toggle(isOn: $preferences.showsTrash) { Text("Show Trash") }
                 .settingsSearchTarget("taskbar.trash")
+            SettingsNote(icon: "folder", text: "Right-click a folder on the taskbar to change its color or icon.")
         }
     }
 }

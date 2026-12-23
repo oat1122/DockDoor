@@ -11,6 +11,8 @@ final class PinnedFolderStore: ObservableObject {
     @Published private(set) var displayModes: [String: String] = [:]
     /// Per-folder "View content as" (normalized path → FolderViewMode.rawValue). Absent = automatic.
     @Published private(set) var viewModes: [String: String] = [:]
+    /// DockDoor: per-folder icon color, symbol or picture. Absent = the folder's own icon.
+    @Published private(set) var appearances: [String: FolderAppearance] = [:]
     /// Pinned by us, not by the user, and not opened yet: nothing may read such a folder (no cover
     /// enumeration, no watcher), or a privacy-protected one — Downloads — raises the system's
     /// access prompt at first launch with no user action behind it. Cleared by the first open.
@@ -20,6 +22,7 @@ final class PinnedFolderStore: ObservableObject {
     private let sortKey = "pinnedFolderSortOrders"
     private let displayModeKey = "pinnedFolderDisplayModes"
     private let viewModeKey = "pinnedFolderViewModes"
+    private let appearanceKey = "pinnedFolderAppearances"
     private let unopenedSeedKey = "pinnedFolderUnopenedSeeds"
 
     init(defaults: UserDefaults = .standard) {
@@ -28,6 +31,9 @@ final class PinnedFolderStore: ObservableObject {
         sortOrders = defaults.dictionary(forKey: sortKey) as? [String: String] ?? [:]
         displayModes = defaults.dictionary(forKey: displayModeKey) as? [String: String] ?? [:]
         viewModes = defaults.dictionary(forKey: viewModeKey) as? [String: String] ?? [:]
+        appearances = (defaults.dictionary(forKey: appearanceKey) ?? [:])
+            .compactMapValues { ($0 as? [String: Any]).map(FolderAppearance.init(stored:)) }
+            .filter { !$0.value.isDefault }
         unopenedSeedPaths = Set(defaults.stringArray(forKey: unopenedSeedKey) ?? [])
     }
 
@@ -110,6 +116,7 @@ final class PinnedFolderStore: ObservableObject {
         if viewModes.removeValue(forKey: normalized) != nil {
             defaults.set(viewModes, forKey: viewModeKey)
         }
+        if appearances.removeValue(forKey: normalized) != nil { persistAppearances() }
         persist()
     }
 
@@ -144,6 +151,23 @@ final class PinnedFolderStore: ObservableObject {
         guard viewModes[normalized] != mode.rawValue else { return }
         viewModes[normalized] = mode.rawValue
         defaults.set(viewModes, forKey: viewModeKey)
+    }
+
+    func appearance(for path: String) -> FolderAppearance {
+        appearances[Self.normalized(path)] ?? FolderAppearance()
+    }
+
+    /// A stack draws the folder's contents instead of its icon, so a new look also switches to the icon.
+    func setAppearance(_ appearance: FolderAppearance, for path: String) {
+        let normalized = Self.normalized(path)
+        if !appearance.isDefault { setDisplayMode(.folder, for: normalized) }
+        guard self.appearance(for: normalized) != appearance else { return }
+        appearances[normalized] = appearance.isDefault ? nil : appearance
+        persistAppearances()
+    }
+
+    private func persistAppearances() {
+        defaults.set(appearances.mapValues(\.stored), forKey: appearanceKey)
     }
 
     private func persist() {

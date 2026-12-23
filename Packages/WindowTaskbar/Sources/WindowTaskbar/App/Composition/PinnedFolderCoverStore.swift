@@ -46,6 +46,7 @@ final class PinnedFolderCoverStore: ObservableObject {
     private struct HeldFolderIcon {
         let dark: Bool
         let fingerprint: [UInt8]
+        let appearance: FolderAppearance
         let image: NSImage
     }
     /// 逐文件夹排序方式（AppDelegate 注入,读 PinnedFolderStore）：封面 = 当前排序下最前的几项,
@@ -54,6 +55,8 @@ final class PinnedFolderCoverStore: ObservableObject {
     /// `PinnedFolderStore.isUnopenedSeed`: such a folder shows its plain icon and is not read or
     /// watched until the user opens it (reading Downloads raises the system's access prompt).
     private let isUnopenedSeed: (String) -> Bool
+    /// DockDoor: the look the user gave the folder's icon.
+    private let appearanceProvider: (String) -> FolderAppearance
     /// path → { package layer → its `AppIconStamp` as enumerated }. A custom icon set in Finder
     /// rewrites the bundle, not the pinned folder, so no watcher fires; the stamps are re-`stat`ed
     /// on app activation instead (never on a timer, `Docs/26`). Packages only: `AppIconStamp` looks
@@ -74,9 +77,11 @@ final class PinnedFolderCoverStore: ObservableObject {
 
     init(sortOrderProvider: @escaping (String) -> FolderSortOrder = { _ in .default },
          isUnopenedSeed: @escaping (String) -> Bool = { _ in false },
+         appearanceProvider: @escaping (String) -> FolderAppearance = { _ in FolderAppearance() },
          notificationCenter: NotificationCenter = NSWorkspace.shared.notificationCenter) {
         self.sortOrderProvider = sortOrderProvider
         self.isUnopenedSeed = isUnopenedSeed
+        self.appearanceProvider = appearanceProvider
         activationObserver = notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
         ) { [weak self] _ in
@@ -214,11 +219,13 @@ final class PinnedFolderCoverStore: ObservableObject {
     func folderIcon(forPath path: String, dark: Bool) -> NSImage {
         let fresh = Self.icon(forPath: path)
         let fingerprint = Self.iconFingerprint(fresh, dark: dark)
-        if let held = folderIcons[path], held.dark == dark, held.fingerprint == fingerprint {
+        let appearance = appearanceProvider(path)
+        if let held = folderIcons[path], held.dark == dark, held.fingerprint == fingerprint, held.appearance == appearance {
             return held.image
         }
-        folderIcons[path] = HeldFolderIcon(dark: dark, fingerprint: fingerprint, image: fresh)
-        return fresh
+        let image = appearance.isDefault ? fresh : FolderArtwork.image(for: appearance, folderIcon: fresh, dark: dark)
+        folderIcons[path] = HeldFolderIcon(dark: dark, fingerprint: fingerprint, appearance: appearance, image: image)
+        return image
     }
 
     /// The icon drawn at 16×16 under a fixed appearance: tells a changed icon from a re-fetched
