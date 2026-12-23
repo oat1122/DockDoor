@@ -99,6 +99,8 @@ struct FirstTimePermissionsTabView: View {
     }
 }
 
-#Preview {
-    FirstTimePermissionsTabView(nextTab: {})
-}
+#if DEBUG && !LOCAL_BUILD
+    #Preview {
+        FirstTimePermissionsTabView(nextTab: {})
+    }
+#endif

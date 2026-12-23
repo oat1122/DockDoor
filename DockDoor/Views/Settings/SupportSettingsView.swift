@@ -59,73 +59,75 @@ struct SupportSettingsView: View {
 
                 Spacer()
 
-                updateStatusBadge
+                if UpdateFeed.isConfigured { updateStatusBadge }
             }
 
-            HStack(spacing: 12) {
-                SettingsIcon(systemName: "arrow.triangle.branch", color: .blue)
+            if UpdateFeed.isConfigured {
+                HStack(spacing: 12) {
+                    SettingsIcon(systemName: "arrow.triangle.branch", color: .blue)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Update Channel")
-                        .font(.body)
-                    Text("Choose between stable releases and beta versions")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-
-                Spacer()
-
-                Picker("", selection: $updaterState.updateChannel) {
-                    ForEach(UpdateChannel.allCases, id: \.self) { channel in
-                        Text(channel.displayName).tag(channel)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Update Channel")
+                            .font(.body)
+                        Text("Choose between stable releases and beta versions")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
+
+                    Spacer()
+
+                    Picker("", selection: $updaterState.updateChannel) {
+                        ForEach(UpdateChannel.allCases, id: \.self) { channel in
+                            Text(channel.displayName).tag(channel)
+                        }
+                    }
+                    .labelsHidden()
+                    .frame(width: 100)
                 }
-                .labelsHidden()
-                .frame(width: 100)
+                .settingsSearchTarget("support.updateChannel")
+
+                HStack(spacing: 12) {
+                    SettingsIcon(systemName: "arrow.triangle.2.circlepath", color: .orange)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Check for Updates")
+                            .font(.body)
+                        Text(lastCheckDescription)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Spacer()
+
+                    Button("Check Now") {
+                        updaterState.checkForUpdates()
+                    }
+                    .buttonStyle(.settings)
+                    .disabled(!updaterState.canCheckForUpdates)
+                }
+                .settingsSearchTarget("support.checkForUpdates")
+
+                HStack(spacing: 12) {
+                    SettingsIcon(systemName: "clock.arrow.2.circlepath", color: .purple)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Automatic Updates")
+                            .font(.body)
+                        Text("Automatically check for updates in the background")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Spacer()
+
+                    Toggle("", isOn: Binding(
+                        get: { updaterState.isAutomaticChecksEnabled },
+                        set: { _ in updaterState.toggleAutomaticChecks() }
+                    ))
+                    .labelsHidden()
+                }
+                .settingsSearchTarget("support.automaticUpdates")
             }
-            .settingsSearchTarget("support.updateChannel")
-
-            HStack(spacing: 12) {
-                SettingsIcon(systemName: "arrow.triangle.2.circlepath", color: .orange)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Check for Updates")
-                        .font(.body)
-                    Text(lastCheckDescription)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-
-                Spacer()
-
-                Button("Check Now") {
-                    updaterState.checkForUpdates()
-                }
-                .buttonStyle(.settings)
-                .disabled(!updaterState.canCheckForUpdates)
-            }
-            .settingsSearchTarget("support.checkForUpdates")
-
-            HStack(spacing: 12) {
-                SettingsIcon(systemName: "clock.arrow.2.circlepath", color: .purple)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Automatic Updates")
-                        .font(.body)
-                    Text("Automatically check for updates in the background")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-
-                Spacer()
-
-                Toggle("", isOn: Binding(
-                    get: { updaterState.isAutomaticChecksEnabled },
-                    set: { _ in updaterState.toggleAutomaticChecks() }
-                ))
-                .labelsHidden()
-            }
-            .settingsSearchTarget("support.automaticUpdates")
 
             DebugLoggingRow()
                 .settingsSearchTarget("support.debugLogging")

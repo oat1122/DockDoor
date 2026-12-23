@@ -129,6 +129,13 @@ extension Defaults.Keys {
     static let showWindowsFromCurrentMonitorOnlyInCmdTab = Key<Bool>("showWindowsFromCurrentMonitorOnlyInCmdTab", default: false)
     static let cmdTabSortOrder = Key<WindowPreviewSortOrder>("cmdTabSortOrder", default: .recentlyUsed)
     static let sortMinimizedToEnd = Key<Bool>("sortMinimizedToEnd", default: false)
+
+    static let enableWindowTaskbar = Key<Bool>("enableWindowTaskbar", default: true)
+    static let taskbarShowWindowPreviews = Key<Bool>("taskbarShowWindowPreviews", default: true)
+    static let taskbarPreviewAllAppWindows = Key<Bool>("taskbarPreviewAllAppWindows", default: false)
+    static let taskbarShowFolderPreviews = Key<Bool>("taskbarShowFolderPreviews", default: true)
+    static let hideSystemDockWithTaskbar = Key<Bool>("hideSystemDockWithTaskbar", default: false)
+
     static let enableCmdTabEnhancements = Key<Bool>("enableCmdTabEnhancements", default: false)
     static let cmdTabAutoSelectFirstWindow = Key<Bool>("cmdTabAutoSelectFirstWindow", default: false)
     static let cmdTabCycleKey = Key<UInt16>("cmdTabCycleKey", default: UInt16(kVK_ANSI_A))

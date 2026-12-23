@@ -155,7 +155,7 @@ final class DockObserver {
         Defaults[.titleBarScrollCenteredWindowSizingMode]
     }
 
-    @MainActor private static func isSpecialControlsApp(_ bundleId: String?) -> Bool {
+    @MainActor static func isSpecialControlsApp(_ bundleId: String?) -> Bool {
         (bundleId == calendarAppIdentifier && Defaults[.enableCalendarWidget]) ||
             (isMediaApp(bundleId) && Defaults[.enableMediaWidget])
     }
@@ -383,6 +383,9 @@ final class DockObserver {
 
     @MainActor func processSelectedDockItemChanged() {
         let currentMouseLocation = DockObserver.getMousePosition()
+
+        // The taskbar covers a Dock at the same edge, and the pointer is on the taskbar.
+        guard !TaskbarPointerRegion.shared.contains(currentMouseLocation) else { return }
 
         guard !previewCoordinator.windowSwitcherCoordinator.windowSwitcherActive else {
             return
@@ -951,7 +954,7 @@ final class DockObserver {
             instanceOrdering.cancelPendingClick()
         }
 
-        if previewCoordinator.containsQuartzPoint(event.location) {
+        if previewCoordinator.containsQuartzPoint(event.location) || TaskbarPointerRegion.shared.contains(event.location) {
             return Unmanaged.passUnretained(event)
         }
 
@@ -1088,7 +1091,7 @@ final class DockObserver {
         return true
     }
 
-    private func canShowSpecialPreview(forNotRunningBundleIdentifier bundleIdentifier: String) -> Bool {
+    func canShowSpecialPreview(forNotRunningBundleIdentifier bundleIdentifier: String) -> Bool {
         guard Defaults[.showSpecialAppControls] else { return false }
 
         let isCalendar = bundleIdentifier == calendarAppIdentifier && Defaults[.enableCalendarWidget]

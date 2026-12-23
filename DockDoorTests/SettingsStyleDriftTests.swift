@@ -14,6 +14,7 @@ struct SettingsStyleDriftTests {
         "GesturesSettingsView.swift",
         "KeybindsSettingsView.swift",
         "CmdTabSettingsView.swift",
+        "TaskbarSettingsView.swift",
         "AppearanceSettingsView.swift",
         "FiltersSettingsView.swift",
         "WidgetSettingsView.swift",

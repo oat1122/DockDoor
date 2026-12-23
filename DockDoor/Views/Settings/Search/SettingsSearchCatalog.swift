@@ -2,7 +2,7 @@ import Foundation
 
 enum SettingsSearchCatalog {
     static let items: [SettingsSearchItem] = generalItems + dockPreviewItems + windowSwitcherItems
-        + gestureItems + cmdTabItems + dockLockingItems + appearanceItems + glassItems + keybindItems + filtersItems
+        + gestureItems + cmdTabItems + taskbarItems + dockLockingItems + appearanceItems + glassItems + keybindItems + filtersItems
         + widgetItems + pinningItems + advancedItems + supportItems
 
     // MARK: - General
@@ -510,6 +510,128 @@ enum SettingsSearchCatalog {
             tab: "WindowSwitcher",
             section: String(localized: "Placement"),
             icon: "arrow.up.left.and.arrow.down.right"
+        ),
+    ]
+
+    // MARK: - Taskbar
+
+    private static let taskbarItems: [SettingsSearchItem] = [
+        SettingsSearchItem(
+            id: "taskbar.enable",
+            title: String(localized: "Enable Window Taskbar"),
+            description: String(localized: "Show every open window in a bar along the bottom edge."),
+            keywords: ["taskbar", "bar", "windows"],
+            tab: "Taskbar",
+            section: String(localized: "Window taskbar"),
+            icon: "menubar.dock.rectangle"
+        ),
+        SettingsSearchItem(
+            id: "taskbar.windowPreviews",
+            title: String(localized: "Show window previews on hover"),
+            keywords: ["hover", "thumbnail"],
+            tab: "Taskbar",
+            section: String(localized: "Previews"),
+            icon: "menubar.dock.rectangle"
+        ),
+        SettingsSearchItem(
+            id: "taskbar.allAppWindows",
+            title: String(localized: "Preview all windows of the app"),
+            description: String(localized: "Otherwise a window’s item previews only that window."),
+            keywords: ["group", "app"],
+            tab: "Taskbar",
+            section: String(localized: "Previews"),
+            icon: "menubar.dock.rectangle"
+        ),
+        SettingsSearchItem(
+            id: "taskbar.folderPreviews",
+            title: String(localized: "Show folder contents on hover"),
+            keywords: ["folder", "files"],
+            tab: "Taskbar",
+            section: String(localized: "Previews"),
+            icon: "menubar.dock.rectangle"
+        ),
+        SettingsSearchItem(
+            id: "taskbar.height",
+            title: String(localized: "Taskbar height"),
+            keywords: ["size", "height"],
+            tab: "Taskbar",
+            section: String(localized: "Size and items"),
+            icon: "menubar.dock.rectangle"
+        ),
+        SettingsSearchItem(
+            id: "taskbar.labelWidth",
+            title: String(localized: "Window title width"),
+            keywords: ["label", "width"],
+            tab: "Taskbar",
+            section: String(localized: "Size and items"),
+            icon: "menubar.dock.rectangle"
+        ),
+        SettingsSearchItem(
+            id: "taskbar.fixedLabelWidth",
+            title: String(localized: "Keep all titles the same width"),
+            keywords: ["fixed", "width"],
+            tab: "Taskbar",
+            section: String(localized: "Size and items"),
+            icon: "menubar.dock.rectangle"
+        ),
+        SettingsSearchItem(
+            id: "taskbar.shelf",
+            title: String(localized: "Show file shelf"),
+            keywords: ["shelf", "files"],
+            tab: "Taskbar",
+            section: String(localized: "Size and items"),
+            icon: "menubar.dock.rectangle"
+        ),
+        SettingsSearchItem(
+            id: "taskbar.trash",
+            title: String(localized: "Show Trash"),
+            keywords: ["trash", "bin"],
+            tab: "Taskbar",
+            section: String(localized: "Size and items"),
+            icon: "menubar.dock.rectangle"
+        ),
+        SettingsSearchItem(
+            id: "taskbar.windowLift",
+            title: String(localized: "Keep maximized windows above the taskbar"),
+            description: String(localized: "Resizes a window that would sit under the bar."),
+            keywords: ["maximize", "overlap"],
+            tab: "Taskbar",
+            section: String(localized: "Behavior"),
+            icon: "menubar.dock.rectangle"
+        ),
+        SettingsSearchItem(
+            id: "taskbar.autoHide",
+            title: String(localized: "Automatically hide the taskbar"),
+            keywords: ["autohide"],
+            tab: "Taskbar",
+            section: String(localized: "Behavior"),
+            icon: "menubar.dock.rectangle"
+        ),
+        SettingsSearchItem(
+            id: "taskbar.autoHideDelay",
+            title: String(localized: "Show delay"),
+            description: String(localized: "How long the pointer rests on the bottom edge before the taskbar appears."),
+            keywords: ["autohide", "delay", "reveal"],
+            tab: "Taskbar",
+            section: String(localized: "Behavior"),
+            icon: "menubar.dock.rectangle"
+        ),
+        SettingsSearchItem(
+            id: "taskbar.display",
+            title: String(localized: "Display"),
+            keywords: ["monitor", "screen"],
+            tab: "Taskbar",
+            section: String(localized: "Behavior"),
+            icon: "menubar.dock.rectangle"
+        ),
+        SettingsSearchItem(
+            id: "taskbar.hideSystemDock",
+            title: String(localized: "Hide the system Dock while the taskbar is on"),
+            description: String(localized: "Your Dock settings come back when the taskbar or DockDoor quits."),
+            keywords: ["dock", "autohide"],
+            tab: "Taskbar",
+            section: String(localized: "System Dock"),
+            icon: "menubar.dock.rectangle"
         ),
     ]
 

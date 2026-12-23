@@ -213,6 +213,8 @@ private struct ReportedReservationRow: View {
         NSRunningApplication.runningApplications(withBundleIdentifier: report.source).first
     }
 
+    private var isWindowTaskbar: Bool { report.source.hasPrefix(WindowTaskbarCoordinator.reservationPrefix) }
+
     var body: some View {
         HStack(spacing: 8) {
             if let icon = app?.icon {
@@ -223,7 +225,7 @@ private struct ReportedReservationRow: View {
                 Image(systemName: "dock.rectangle")
                     .foregroundStyle(.secondary)
             }
-            Text(app?.localizedName ?? report.source)
+            Text(app?.localizedName ?? (isWindowTaskbar ? String(localized: "Window taskbar") : report.source))
                 .font(.callout)
             Spacer()
             Text("\(report.reservation.edge.localizedName), \(Int(report.reservation.thickness)) px")

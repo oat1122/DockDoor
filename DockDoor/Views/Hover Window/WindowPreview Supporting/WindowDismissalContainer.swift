@@ -107,6 +107,10 @@ class MouseTrackingNSView: NSView {
     }
 
     private func checkIfMouseIsOverDockIcon() -> Bool {
+        if dockPosition != .cli, let frame = SharedPreviewWindowCoordinator.activeInstance?.externalItemFrame {
+            return frame.insetBy(dx: -15, dy: -15).contains(NSEvent.mouseLocation)
+        }
+
         if dockPosition == .cli {
             let currentMouseLocation = NSEvent.mouseLocation
             if let frameOverride = dockItemFrameOverride {
@@ -194,6 +198,9 @@ class MouseTrackingNSView: NSView {
     }
 
     private func shouldPreservePendingShowForDockIconTransition() -> Bool {
+        if dockPosition != .cli, let coordinator = SharedPreviewWindowCoordinator.activeInstance,
+           coordinator.externalItemFrame != nil || coordinator.hasPendingExternalShow { return true }
+
         guard dockPosition != .cli,
               let activeDockObserver = DockObserver.activeInstance,
               let originalDockItem = dockItemElement,

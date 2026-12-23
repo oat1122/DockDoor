@@ -1,0 +1,20 @@
+DockDoor, modified fork with a window taskbar
+Copyright (C) 2024 ejbills (DockDoor, https://github.com/ejbills/DockDoor)
+Copyright (C) 2026 Moonbai Studio (Tungsten Edge, https://github.com/moonbai-studio/tungsten-edge)
+Copyright (C) 2026 oat1122 (modifications)
+
+This work is a modified version of DockDoor 1.42.7 (commit 4993067), modified since 2026-12-23.
+Packages/WindowTaskbar contains source from Tungsten Edge v0.19.1
+(commit 7e3b7798c590a293b8ac6fe911b2b35eedaf7d5a), added 2026-12-23 and modified since. Changes:
+packaged as a Swift module started by DockDoor; app entry, status menu, updater, licensing,
+feedback and onboarding not built; product names removed from the interface; DockDoor previews on hover.
+
+The combined work is licensed under the GNU General Public License, version 3. The code in
+Packages/WindowTaskbar may also be used under any later version. It comes with ABSOLUTELY NO WARRANTY.
+See LICENSE. Source code: https://github.com/oat1122/DockDoor
+
+Under GPL section 7(e), Moonbai Studio grants no right to use the names "Tungsten Edge" or "钨极"
+or the logo. See Packages/WindowTaskbar/TRADEMARK.md.
+
+Packages/WindowTaskbar/.../AccessibilitySource.swift includes a window-focus event layout ported
+from AltTab (https://github.com/lwouis/alt-tab-macos), as noted in that file.

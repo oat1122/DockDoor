@@ -196,6 +196,8 @@ private class WindowSwitchingCoordinator {
         let coordinator = previewCoordinator.windowSwitcherCoordinator
         coordinator.initializeForWindowSwitcher(with: windows, dockPosition: dockPosition, bestGuessMonitor: targetScreen, startsOnLastWindow: opensBackward)
         coordinator.activateKeybindSession()
+        // A preview about to open would replace the switcher's window list.
+        previewCoordinator.cancelPendingShow()
 
         // If modifier was released during initialization, immediately select and exit
         if shouldSelectImmediately {

@@ -5,6 +5,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case dockPreviews = "DockPreviews"
     case windowSwitcher = "WindowSwitcher"
     case cmdTab = "CmdTab"
+    case taskbar = "Taskbar"
     case gestures = "Gestures"
     case keybinds = "Keybinds"
     case appearance = "Appearance"
@@ -43,6 +44,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .gestures: String(localized: "Gestures", comment: "Settings tab title")
         case .keybinds: String(localized: "Keybinds", comment: "Settings tab title")
         case .cmdTab: String(localized: "Cmd+Tab", comment: "Settings tab title")
+        case .taskbar: String(localized: "Taskbar", comment: "Settings tab title")
         case .appearance: String(localized: "Appearance", comment: "Settings Tab")
         case .filters: String(localized: "Filters", comment: "Filters tab title")
         case .widgets: String(localized: "Widgets", comment: "Widget settings tab title")
@@ -59,6 +61,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .gestures: String(localized: "Trackpad, scroll and mouse actions", comment: "Settings tab subtitle")
         case .keybinds: String(localized: "Switcher shortcuts and keyboard actions on previews", comment: "Settings tab subtitle")
         case .cmdTab: String(localized: "An enhanced Cmd-Tab overlay", comment: "Settings tab subtitle")
+        case .taskbar: String(localized: "A window taskbar along the bottom edge", comment: "Settings tab subtitle")
         case .appearance: String(localized: "Backgrounds, sizes and titles", comment: "Settings tab subtitle")
         case .filters: String(localized: "Which apps and titles appear", comment: "Settings tab subtitle")
         case .widgets: String(localized: "Media, calendar and folder panels", comment: "Settings tab subtitle")
@@ -75,6 +78,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .gestures: "hand.draw.fill"
         case .keybinds: "keyboard"
         case .cmdTab: "command"
+        case .taskbar: "menubar.dock.rectangle"
         case .appearance: "wand.and.stars.inverse"
         case .filters: "air.purifier"
         case .widgets: "square.grid.2x2"
@@ -86,7 +90,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     var section: Section? {
         switch self {
         case .general: nil
-        case .dockPreviews, .windowSwitcher, .cmdTab, .gestures, .keybinds: .features
+        case .dockPreviews, .windowSwitcher, .cmdTab, .taskbar, .gestures, .keybinds: .features
         case .appearance, .filters, .widgets: .customization
         case .advanced, .support: .system
         }

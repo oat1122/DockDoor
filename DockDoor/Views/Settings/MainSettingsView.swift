@@ -114,6 +114,7 @@ struct MainSettingsView: View {
             if action == .ok {
                 Defaults.removeAll()
                 Defaults[.launched] = true
+                Task { await WindowTaskbarCoordinator.shared.reloadSettings() }
 
                 Defaults[.hoverWindowOpenDelay] = Defaults.Keys.hoverWindowOpenDelay.defaultValue
                 Defaults[.fadeOutDuration] = Defaults.Keys.fadeOutDuration.defaultValue

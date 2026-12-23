@@ -173,3 +173,15 @@ DockDoor is written almost entirely by one developer, with fixes, features and t
 This project is licensed under the GNU General Public License v3.0 - see the [LICENSE](LICENSE) file for details.
 
 <p align="right"><a href="#readme-top">Back to top ⬆️</a></p>
+
+### Window taskbar
+This fork adds a bottom window taskbar. Its code in `Packages/WindowTaskbar` is based on
+[Tungsten Edge](https://github.com/moonbai-studio/tungsten-edge) v0.19.1,
+Copyright (C) 2026 Moonbai Studio, licensed under GPL-3.0-or-later, and has been modified.
+This fork is not made, endorsed or supported by Moonbai Studio or by the DockDoor project.
+"Tungsten Edge", "钨极" and its logo are trademarks of Moonbai Studio and are not covered by the GPL;
+see `Packages/WindowTaskbar/TRADEMARK.md`. Full notices are in [NOTICE](NOTICE).
+
+`LocalBuild/build-app.sh` builds the app without Xcode, using the Command Line Tools and the resources of an installed
+DockDoor.app. It also adds the taskbar's translations, which a build from the Xcode project does not have yet.
+

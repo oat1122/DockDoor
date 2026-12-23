@@ -1,5 +1,6 @@
 import Defaults
 import SwiftUI
+import WindowTaskbar
 
 final class SettingsSearchEngine: ObservableObject {
     @Published var query: String = "" {
@@ -80,12 +81,30 @@ final class SettingsSearchEngine: ObservableObject {
         results = scored
     }
 
+    private func taskbarPreferences(_ condition: @MainActor (TaskbarPreferences) -> Bool) -> Bool {
+        guard Defaults[.enableWindowTaskbar] else { return false }
+        return MainActor.assumeIsolated {
+            WindowTaskbarCoordinator.shared.preferences.map(condition) ?? false
+        }
+    }
+
     private func isAvailable(_ item: SettingsSearchItem) -> Bool {
         switch item.id {
         case "dockPreviews.restoreAllMinimizedOnClick":
             Defaults[.dockClickAction] == .minimize
         case "widgets.folderSort", "widgets.folderSortDirection", "widgets.folderRememberSort", "widgets.folderHiddenFiles":
             Defaults[.enableFolderWidget]
+        case "support.updateChannel", "support.checkForUpdates", "support.automaticUpdates":
+            UpdateFeed.isConfigured
+        case "taskbar.autoHideDelay":
+            taskbarPreferences { $0.autoHides }
+        case "taskbar.display":
+            taskbarPreferences { $0.showsDisplayPicker }
+        case "taskbar.height", "taskbar.labelWidth", "taskbar.fixedLabelWidth", "taskbar.shelf", "taskbar.trash",
+             "taskbar.windowLift", "taskbar.autoHide":
+            taskbarPreferences { _ in true }
+        case let id where id.hasPrefix("taskbar.") && id != "taskbar.enable":
+            Defaults[.enableWindowTaskbar]
         default:
             true
         }

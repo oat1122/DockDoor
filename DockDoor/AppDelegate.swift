@@ -33,7 +33,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let state = UpdaterState()
         updaterState = state
 
-        let anUpdaterController = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: state, userDriverDelegate: nil)
+        let anUpdaterController = SPUStandardUpdaterController(startingUpdater: UpdateFeed.isConfigured, updaterDelegate: state, userDriverDelegate: nil)
         updaterController = anUpdaterController
 
         state.updater = anUpdaterController.updater
@@ -106,7 +106,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 dockLocker = DockLocker()
             }
 
-            if updater.automaticallyChecksForUpdates {
+            WindowTaskbarCoordinator.shared.activate()
+
+            if UpdateFeed.isConfigured, updater.automaticallyChecksForUpdates {
                 print("AppDelegate: Automatic updates enabled, checking in background.")
                 updater.checkForUpdatesInBackground()
             }
@@ -169,7 +171,20 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         return String(cString: buffer).hasSuffix("/intelligencecontextd")
     }
 
+    private var terminationTask: Task<Void, Never>?
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard terminationTask == nil else { return .terminateLater }
+        guard WindowTaskbarCoordinator.shared.needsAsyncStop else { return .terminateNow }
+        terminationTask = Task { @MainActor in
+            await WindowTaskbarCoordinator.shared.stop(timeout: 3)
+            sender.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
+        WindowTaskbarCoordinator.shared.stopImmediately()
         wakeRecoveryTask?.cancel()
         WindowUtil.saveWindowOrderFromCache()
         URLCache.shared.removeAllCachedResponses()
@@ -203,7 +218,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         actionsItem.submenu = windowActionsMenu.menu
         menu.addItem(actionsItem)
         menu.addItem(NSMenuItem.separator())
-        menu.addItem(NSMenuItem(title: String(localized: "Check for Updates…"), action: #selector(checkForUpdatesWrapper), keyEquivalent: ""))
+        if UpdateFeed.isConfigured {
+            menu.addItem(NSMenuItem(title: String(localized: "Check for Updates…"), action: #selector(checkForUpdatesWrapper), keyEquivalent: ""))
+        }
         menu.addItem(NSMenuItem(title: String(localized: "Support DockDoor"), action: #selector(openDonationPage), keyEquivalent: ""))
         menu.addItem(NSMenuItem(title: String(localized: "Get DockDoor Pro…"), action: #selector(openProPage), keyEquivalent: ""))
         menu.addItem(NSMenuItem(title: String(localized: "Leave a Review"), action: #selector(openReviewPage), keyEquivalent: ""))
@@ -225,7 +242,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    @objc private func quitAppWrapper() {
+    @objc func quitAppWrapper() {
         quitApp()
     }
 
@@ -309,12 +326,22 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func quitApp() {
-        NSApplication.shared.terminate(nil)
+        // Terminating from inside a main-queue block would block the task that replies to applicationShouldTerminate.
+        RunLoop.main.perform(inModes: [.default]) {
+            MainActor.assumeIsolated { NSApplication.shared.terminate(nil) }
+        }
     }
 
+    private var isRestarting = false
+
     func restartApp() {
-        Process.launchedProcess(launchPath: "/usr/bin/open", arguments: ["-n", Bundle.main.bundlePath])
-        quitApp()
+        guard !isRestarting else { return }
+        isRestarting = true
+        Task { @MainActor in
+            await WindowTaskbarCoordinator.shared.stop(timeout: 3, keepingSystemDockHidden: true)
+            Process.launchedProcess(launchPath: "/usr/bin/open", arguments: ["-n", Bundle.main.bundlePath])
+            quitApp()
+        }
     }
 
     private func handleFirstTimeLaunch() {

@@ -2,6 +2,11 @@ import Combine
 import Sparkle
 import SwiftUI
 
+enum UpdateFeed {
+    /// A build without a feed must never replace itself with the official app.
+    static let isConfigured = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil
+}
+
 enum UpdateChannel: String, CaseIterable {
     case stable
     case beta

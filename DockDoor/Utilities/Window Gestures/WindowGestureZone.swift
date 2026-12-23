@@ -72,7 +72,7 @@ enum WindowGestureZoneResolver {
     }
 
     static func resolve(at point: CGPoint) -> WindowGestureZone? {
-        guard !WindowUtil.isScreenLocked else { return nil }
+        guard !WindowUtil.isScreenLocked, !TaskbarPointerRegion.shared.contains(point) else { return nil }
         let screen = NSScreen.screenFromQuartzPoint(point)
         let windows = onScreenWindows()
 

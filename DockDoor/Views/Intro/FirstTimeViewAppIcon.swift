@@ -10,6 +10,8 @@ struct FirstTimeViewAppIcon: View {
     }
 }
 
-#Preview {
-    FirstTimeViewAppIcon()
-}
+#if DEBUG && !LOCAL_BUILD
+    #Preview {
+        FirstTimeViewAppIcon()
+    }
+#endif

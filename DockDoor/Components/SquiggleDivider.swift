@@ -3,7 +3,7 @@ import SwiftUI
 struct SquiggleDivider: View {
     var color: Color = .primary
     var body: some View {
-        Image(.cuteDivider)
+        Image("CuteDivider")
             .resizable()
             .scaledToFit()
             .frame(width: 51, height: 7)
@@ -12,6 +12,8 @@ struct SquiggleDivider: View {
     }
 }
 
-#Preview {
-    SquiggleDivider()
-}
+#if DEBUG && !LOCAL_BUILD
+    #Preview {
+        SquiggleDivider()
+    }
+#endif

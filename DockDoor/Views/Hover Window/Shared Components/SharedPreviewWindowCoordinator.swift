@@ -60,6 +60,12 @@ final class SharedPreviewWindowCoordinator: NSPanel {
     private var previousHoverWindowOrigin: CGPoint?
 
     private var anchoredDockItem: (element: AXUIElement, iconRect: CGRect)?
+    var onExternalItemFrameChange: ((CGRect?) -> Void)?
+    /// Screen frame of the item a preview was opened from when that item is not in the system Dock.
+    private(set) var externalItemFrame: CGRect? {
+        didSet { if externalItemFrame != oldValue { onExternalItemFrameChange?(externalItemFrame) } }
+    }
+
     private var panelAnchor: (screen: NSScreen, origin: (CGSize) -> CGPoint)?
 
     private(set) var hasScreenRecordingPermission: Bool = PermissionsChecker.hasScreenRecordingPermission()
@@ -219,7 +225,10 @@ final class SharedPreviewWindowCoordinator: NSPanel {
         pendingShowWorkItem?.cancel()
         pendingShowWorkItem = nil
         pendingShow = nil
+        hasPendingExternalShow = false
     }
+
+    private(set) var hasPendingExternalShow = false
 
     private func keepDockRevealed() {
         guard Defaults[.preventDockHide], dockRevealTap == nil, DockObserver.canPostEvents,
@@ -301,6 +310,7 @@ final class SharedPreviewWindowCoordinator: NSPanel {
         customOriginProvider = nil
         hideFullPreviewWindow()
 
+        externalItemFrame = nil
         guard isVisible else { return }
 
         DragPreviewCoordinator.shared.endDragging()
@@ -323,6 +333,16 @@ final class SharedPreviewWindowCoordinator: NSPanel {
         windowSwitcherCoordinator.setShowing(.both, toState: false)
         orderOut(nil)
         publishTapSnapshot()
+    }
+
+    func moveExternalItemFrame(to frame: CGRect) {
+        if externalItemFrame != nil { externalItemFrame = frame }
+    }
+
+    func replacePendingWindows(_ windows: [WindowInfo], for pid: pid_t) -> Bool {
+        guard pendingShow?.pid == pid else { return false }
+        pendingShow?.freshWindows = windows
+        return true
     }
 
     /// Merges fresh windows if currently displaying the expected app.
@@ -859,6 +879,17 @@ final class SharedPreviewWindowCoordinator: NSPanel {
             }
         }
 
+        let externalFrame = dockPositionOverride == .cli ? nil : dockItemFrameOverride
+        if externalFrame != nil, windows.isEmpty, !useBigStandaloneViewInstead {
+            // Nothing to show for this item, and the previous item's preview no longer applies.
+            hideWindow(cancelPendingShow: false)
+            return
+        }
+        // A full-size hover preview opens on top of the current one and must not detach it.
+        if centeredHoverWindowState != .fullWindowPreview {
+            externalItemFrame = externalFrame
+        }
+
         if let dockItemElement {
             let newPID = windows.first?.app.processIdentifier ?? (try? dockItemElement.pid())
             if newPID != currentlyDisplayedPID {
@@ -873,6 +904,10 @@ final class SharedPreviewWindowCoordinator: NSPanel {
             if let dockIconRect {
                 anchoredDockItem = (element: dockItemElement, iconRect: dockIconRect)
             }
+        } else if externalFrame != nil {
+            releaseDockReveal()
+            currentlyDisplayedPID = windows.first?.app.processIdentifier
+            anchoredDockItem = nil
         }
 
         if useBigStandaloneViewInstead, let viewToShow = viewForBigStandalone {
@@ -898,6 +933,7 @@ final class SharedPreviewWindowCoordinator: NSPanel {
         if centeredHoverWindowState == nil, dockPositionOverride == nil {
             keepDockRevealed()
         }
+        if !isVisible { externalItemFrame = nil }
     }
 
     @MainActor
@@ -1071,13 +1107,16 @@ final class SharedPreviewWindowCoordinator: NSPanel {
         folderName: String,
         mouseLocation: CGPoint? = nil,
         mouseScreen: NSScreen? = nil,
-        dockItemElement: AXUIElement?
+        dockItemElement: AXUIElement?,
+        dockPositionOverride: DockPosition? = nil,
+        dockItemFrameOverride: CGRect? = nil
     ) {
         let shouldSkipDelay = Defaults[.useDelayOnlyForInitialOpen] && isVisible
         let delay = shouldSkipDelay ? 0 : Defaults[.hoverWindowOpenDelay]
 
         pendingShowWorkItem?.cancel()
         pendingShow = nil
+        hasPendingExternalShow = dockItemFrameOverride != nil
         let workItem = DispatchWorkItem { [weak self] in
             guard let self else { return }
 
@@ -1097,7 +1136,9 @@ final class SharedPreviewWindowCoordinator: NSPanel {
                 }
 
                 let screen = mouseScreen ?? NSScreen.main!
-                let activeDockPosition = DockUtils.getDockPosition()
+                let activeDockPosition = dockPositionOverride ?? DockUtils.getDockPosition()
+                externalItemFrame = dockItemFrameOverride
+                hasPendingExternalShow = false
                 appName = folderName
                 currentlyDisplayedPID = nil
                 onWindowTap = nil
@@ -1133,10 +1174,11 @@ final class SharedPreviewWindowCoordinator: NSPanel {
                     mouseScreen: screen,
                     dockItemElement: dockItemElement,
                     dockIconRect: dockIconRect,
-                    dockPositionOverride: activeDockPosition
+                    dockPositionOverride: activeDockPosition,
+                    dockItemFrameOverride: dockItemFrameOverride
                 )
 
-                keepDockRevealed()
+                if dockItemFrameOverride == nil { keepDockRevealed() } else { releaseDockReveal() }
             }
         }
 
@@ -1165,6 +1207,7 @@ final class SharedPreviewWindowCoordinator: NSPanel {
         pendingShowWorkItem?.cancel()
         let pendingShowID = UUID()
         pendingShow = (pendingShowID, windows.first?.app.processIdentifier, nil)
+        hasPendingExternalShow = dockItemFrameOverride != nil && dockPositionOverride != .cli && centeredHoverWindowState == nil
         let workItem = DispatchWorkItem { [weak self, renderStartTime] in
             guard let self else { return }
 
@@ -1211,6 +1254,7 @@ final class SharedPreviewWindowCoordinator: NSPanel {
                 if pendingShow?.id == pendingShowID {
                     windowsToShow = pendingShow?.freshWindows ?? windows
                     pendingShow = nil
+                    hasPendingExternalShow = false
                 }
                 performDisplay(appName: appName, windows: windowsToShow, mouseLocation: mouseLocation, mouseScreen: mouseScreen, dockItemElement: dockItemElement, centeredHoverWindowState: centeredHoverWindowState, onWindowTap: onWindowTap, bundleIdentifier: bundleIdentifier, dockPositionOverride: dockPositionOverride, initialIndex: initialIndex, dockItemFrameOverride: dockItemFrameOverride, renderStartTime: renderStartTime)
             }

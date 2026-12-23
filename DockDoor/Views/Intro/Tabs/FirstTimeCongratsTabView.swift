@@ -50,6 +50,8 @@ struct FirstTimeCongratsTabView: View {
     }
 }
 
-#Preview {
-    FirstTimeCongratsTabView(nextTab: {})
-}
+#if DEBUG && !LOCAL_BUILD
+    #Preview {
+        FirstTimeCongratsTabView(nextTab: {})
+    }
+#endif

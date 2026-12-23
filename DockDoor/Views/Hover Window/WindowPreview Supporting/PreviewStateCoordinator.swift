@@ -319,7 +319,7 @@ class PreviewStateCoordinator: ObservableObject {
 
         // Recompute dimensions and request frame refresh
         if let monitor = lastKnownBestGuessMonitor {
-            let dockPosition = DockUtils.getDockPosition()
+            let dockPosition = previewDockPosition
             recomputeAndPublishDimensions(dockPosition: dockPosition, bestGuessMonitor: monitor)
             onFrameRefreshNeeded?()
         }
@@ -334,6 +334,11 @@ class PreviewStateCoordinator: ObservableObject {
     }
 
     @MainActor
+    private var previewDockPosition: DockPosition {
+        SharedPreviewWindowCoordinator.activeInstance?.externalItemFrame != nil ? .bottom : DockUtils.getDockPosition()
+    }
+
+    @MainActor
     func addWindows(_ newWindowsToAdd: [WindowInfo]) {
         guard !newWindowsToAdd.isEmpty else { return }
         let gated: [WindowInfo]
@@ -341,6 +346,8 @@ class PreviewStateCoordinator: ObservableObject {
             // The switcher shows every app, so cache discoveries from any PID belong here.
             gated = newWindowsToAdd
         } else {
+            // A taskbar item previews one window, so its app's other windows stay out.
+            if SharedPreviewWindowCoordinator.activeInstance?.externalItemFrame != nil, !Defaults[.taskbarPreviewAllAppWindows] { return }
             // Dock previews are single-app: gate by the displayed PID to avoid cross-app injection.
             guard let currentPid = windows.first?.app.processIdentifier else { return }
             gated = newWindowsToAdd.filter { $0.app.processIdentifier == currentPid }
@@ -363,7 +370,7 @@ class PreviewStateCoordinator: ObservableObject {
 
         // Recompute dimensions if any windows were added
         if windowsWereAdded, let monitor = lastKnownBestGuessMonitor {
-            let dockPosition = DockUtils.getDockPosition()
+            let dockPosition = previewDockPosition
             recomputeAndPublishDimensions(dockPosition: dockPosition, bestGuessMonitor: monitor)
             onFrameRefreshNeeded?()
         }

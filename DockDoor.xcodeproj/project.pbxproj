@@ -7,6 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		4777D6CDD61B4B06944007AA /* WindowTaskbar in Frameworks */ = {isa = PBXBuildFile; productRef = E16D212DA14E469C851A38C4 /* WindowTaskbar */; };
+		A07090C5FB054684B0BE75AE /* TaskbarSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1709A0B4477C4235A5C7EC28 /* TaskbarSettingsView.swift */; };
+		400A140E15A8444DBF61D364 /* SystemDockVisibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = C86296F58AB54D76B982F002 /* SystemDockVisibility.swift */; };
+		8E5A4374341847A5B02CFB60 /* TaskbarPointerRegion.swift in Sources */ = {isa = PBXBuildFile; fileRef = A80E114FD980467183DCF4FB /* TaskbarPointerRegion.swift */; };
+		9D060E571F4743429EBC75A4 /* TaskbarPreviewBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B2DCC5A62F046C49FB1BA47 /* TaskbarPreviewBridge.swift */; };
+		E3C3D4572730492D99D7790E /* WindowTaskbarCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9659E256B96541A3A5192849 /* WindowTaskbarCoordinator.swift */; };
 		02D5CE06E29A4A3087322871 /* DockDoorProPromo.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3D6937C6B55416A8668B25B /* DockDoorProPromo.swift */; };
 		0531F8D22C3CC04600327808 /* AppearanceSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0531F8D12C3CC04600327808 /* AppearanceSettingsView.swift */; };
 		0596C2C32C3E060D00DCABEF /* PrivateApis.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0596C2C22C3E060D00DCABEF /* PrivateApis.swift */; };
@@ -269,6 +275,11 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		1709A0B4477C4235A5C7EC28 /* TaskbarSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskbarSettingsView.swift; sourceTree = "<group>"; };
+		C86296F58AB54D76B982F002 /* SystemDockVisibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemDockVisibility.swift; sourceTree = "<group>"; };
+		A80E114FD980467183DCF4FB /* TaskbarPointerRegion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskbarPointerRegion.swift; sourceTree = "<group>"; };
+		0B2DCC5A62F046C49FB1BA47 /* TaskbarPreviewBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskbarPreviewBridge.swift; sourceTree = "<group>"; };
+		9659E256B96541A3A5192849 /* WindowTaskbarCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowTaskbarCoordinator.swift; sourceTree = "<group>"; };
 		033B1F63CB464113ADA3868696F486CF /* WindowlessAppPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowlessAppPreview.swift; sourceTree = "<group>"; };
 		0448C6F30A6F48A0875C81C3 /* ScreenReservations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenReservations.swift; sourceTree = "<group>"; };
 		0531F8D12C3CC04600327808 /* AppearanceSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceSettingsView.swift; sourceTree = "<group>"; };
@@ -515,6 +526,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4777D6CDD61B4B06944007AA /* WindowTaskbar in Frameworks */,
 				BBBD4AF82C8D71560074FFCF /* ConfettiSwiftUI in Frameworks */,
 				BB33E68C2C24C72F00A21D69 /* LaunchAtLogin in Frameworks */,
 				BBFAD73A2C287A9C0092F5F1 /* Sparkle in Frameworks */,
@@ -988,6 +1000,10 @@
 		BBAC6B412D15F71E00A0F370 /* Window Management */ = {
 			isa = PBXGroup;
 			children = (
+				C86296F58AB54D76B982F002 /* SystemDockVisibility.swift */,
+				A80E114FD980467183DCF4FB /* TaskbarPointerRegion.swift */,
+				0B2DCC5A62F046C49FB1BA47 /* TaskbarPreviewBridge.swift */,
+				9659E256B96541A3A5192849 /* WindowTaskbarCoordinator.swift */,
 				341691A92EE37A6D004AFFC9 /* LiveWindowCapture.swift */,
 				BB2106732E830EC5002F87D6 /* WindowDiscoveryShared.swift */,
 				BD29B399A3A1419CB7571988 /* LauncherShortcutResolver.swift */,
@@ -1028,6 +1044,7 @@
 		BBE7CC922C2244A600AB8F4D /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				1709A0B4477C4235A5C7EC28 /* TaskbarSettingsView.swift */,
 				AABBCC112233445566778899 /* Appearance */,
 				19AFE4DEEDA347CEB48F505B /* Gestures */,
 				BB2884FE2E81AFCB0048A09B /* Shared Components */,
@@ -1105,6 +1122,7 @@
 			);
 			name = DockDoor;
 			packageProductDependencies = (
+				E16D212DA14E469C851A38C4 /* WindowTaskbar */,
 				BB1CBD5A2C1BA8DC003969BC /* Defaults */,
 				BB33E68B2C24C72F00A21D69 /* LaunchAtLogin */,
 				BBFAD7392C287A9C0092F5F1 /* Sparkle */,
@@ -1147,6 +1165,7 @@
 			);
 			mainGroup = BB157B5C2C0E31CE00997315;
 			packageReferences = (
+				8708C2534EDD43BC98B2F697 /* XCLocalSwiftPackageReference "Packages/WindowTaskbar" */,
 				BB1CBD592C1BA8DC003969BC /* XCRemoteSwiftPackageReference "Defaults" */,
 				BB33E68A2C24C72F00A21D69 /* XCRemoteSwiftPackageReference "LaunchAtLogin-Modern" */,
 				BBFAD7382C287A9C0092F5F1 /* XCRemoteSwiftPackageReference "Sparkle" */,
@@ -1229,6 +1248,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A07090C5FB054684B0BE75AE /* TaskbarSettingsView.swift in Sources */,
+				400A140E15A8444DBF61D364 /* SystemDockVisibility.swift in Sources */,
+				8E5A4374341847A5B02CFB60 /* TaskbarPointerRegion.swift in Sources */,
+				9D060E571F4743429EBC75A4 /* TaskbarPreviewBridge.swift in Sources */,
+				E3C3D4572730492D99D7790E /* WindowTaskbarCoordinator.swift in Sources */,
 				B3C9F20484F14266B941AFB170B66530 /* MediaRemoteService.swift in Sources */,
 				B376D66B467C4587915220BC80D3B9CB /* ScriptCommands.swift in Sources */,
 				1A04FA16AC74448F83D0F964 /* ActiveAppIndicatorCoordinator.swift in Sources */,
@@ -1643,7 +1667,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = DockDoor;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSAppleEventsUsageDescription = "DockDoor uses AppleEvents to fetch music info from Music and Spotify.";
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "DockDoor uses AppleEvents to fetch music info from Music and Spotify, and to work with Finder and the Trash from the taskbar.";
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "DockDoor uses EventKit to fetch task info from Calendar.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1735,7 +1759,7 @@
 					"-Xlinker",
 					_$$s7SwiftUI6_GlassV8monogramACvgZ,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.ethanbills.DockDoor.debug;
+				PRODUCT_BUNDLE_IDENTIFIER = com.oat1122.DockDoor.debug;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				RUNTIME_EXCEPTION_ALLOW_DYLD_ENVIRONMENT_VARIABLES = NO;
@@ -1778,7 +1802,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = DockDoor;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSAppleEventsUsageDescription = "DockDoor uses AppleEvents to fetch music info from Music and Spotify.";
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "DockDoor uses AppleEvents to fetch music info from Music and Spotify, and to work with Finder and the Trash from the taskbar.";
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "DockDoor uses EventKit to fetch task info from Calendar.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1870,7 +1894,7 @@
 					"-Xlinker",
 					_$$s7SwiftUI6_GlassV8monogramACvgZ,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.ethanbills.DockDoor;
+				PRODUCT_BUNDLE_IDENTIFIER = com.oat1122.DockDoor;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				RUNTIME_EXCEPTION_ALLOW_DYLD_ENVIRONMENT_VARIABLES = NO;
 				RUNTIME_EXCEPTION_ALLOW_JIT = NO;
@@ -1914,6 +1938,13 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		8708C2534EDD43BC98B2F697 /* XCLocalSwiftPackageReference "Packages/WindowTaskbar" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/WindowTaskbar;
+		};
+/* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
 		BB1CBD592C1BA8DC003969BC /* XCRemoteSwiftPackageReference "Defaults" */ = {
@@ -1967,6 +1998,10 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		E16D212DA14E469C851A38C4 /* WindowTaskbar */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WindowTaskbar;
+		};
 		BB1CBD5A2C1BA8DC003969BC /* Defaults */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = BB1CBD592C1BA8DC003969BC /* XCRemoteSwiftPackageReference "Defaults" */;
